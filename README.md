@@ -87,7 +87,7 @@ Public **Rossmann Store Sales** dataset — daily sales for drug stores across G
 
 ## Key Results
 
-**Model comparison (6-week time-based holdout, 100 sampled stores)** — three approaches tested rather than assumed, to show *why* a model is chosen, not just its output:
+**Model comparison (42-day evaluation window, 100 sampled stores)** — the final 42 calendar days are held out from model fitting. This is a rolling daily evaluation, not a single forecast issued 42 days in advance: for each date in the holdout, the 7-day lag and 7/28-day rolling features use sales observed through the preceding day. In practice, this represents a forecast refreshed as new daily sales arrive. Three approaches are compared rather than assumed:
 
 | Model | MAE | RMSE | RMSPE | R² |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ Public **Rossmann Store Sales** dataset — daily sales for drug stores across G
 
 > RMSPE (Root Mean Squared Percentage Error) is reported because it's the actual metric this dataset's original Kaggle competition was judged on — it penalizes percentage error rather than absolute error, which matters when store sizes vary widely. XGBoost cuts RMSPE by roughly 40% versus the linear baseline and outperforms Random Forest — gradient boosting's sequential error-correction gives it an edge on this kind of tabular data with one dominant signal (recent sales momentum) plus many smaller contributing factors.
 
-**Promotion impact:** stores running an active promotion see an average **+39.0% sales lift** on that day — the single largest controllable lever identified in the analysis.
+**Promotion association:** days with an active promotion have **39.0% higher average sales** than days without one in this sample. This is a descriptive comparison, not a causal estimate of incremental promotion lift; promotion timing, store selection and other differences may contribute.
 
 **Top sales drivers** (XGBoost feature importance): recent sales momentum (28-day rolling average) dominates, followed by active promotion status and day-of-week — calendar effects and competition distance matter, but are secondary.
 
@@ -133,9 +133,9 @@ streamlit run app.py
 
 ## Business Recommendations (Summary)
 
-- **Deploy the best-performing model (XGBoost, selected empirically, not by default) as a weekly per-store forecasting routine** — roughly 40% fewer forecast errors than a naive linear model translates directly into better inventory and staffing decisions.
-- **Promotions are the largest controllable lever** (+39% average lift) — worth analyzing at store/period level to target promo spend where it converts best, rather than blanket promotions.
-- **Refresh forecasts weekly, not quarterly** — recent sales momentum is the dominant predictor, more than calendar or holiday effects.
+- **Treat XGBoost as the strongest candidate in this backtest, not a deployment-ready model.** Its holdout error was roughly 40% lower than the linear baseline in this rolling daily evaluation. Before operational use, test on later time periods, assess store-level error and forecast stability, and measure whether decisions improve.
+- **Investigate promotion performance at store/period level.** The +39.0% figure is an observed association, not proof that promotions caused that increase. Use matched comparisons or controlled tests to estimate incremental sales and profitability before reallocating spend.
+- **Refresh forecasts as new sales arrive** — recent sales momentum is the dominant predictor, and the reported evaluation assumes prior-day actual sales are available when each daily forecast is refreshed.
 - **Use store-level forecast deviation as an early operational signal** — a store tracking meaningfully below its own model prediction is worth a manual review.
 
 Full detail in Module 14 of the notebook.
@@ -146,6 +146,7 @@ Full detail in Module 14 of the notebook.
 - Neither Random Forest nor XGBoost had their hyperparameters tuned here (reasonable defaults, not a search) — a brief GridSearch/Optuna pass is a natural next step before production deployment.
 - Tree-based models don't explicitly model long-range seasonality the way a dedicated time-series model (Prophet, SARIMA) can — a natural next iteration for holiday-heavy quarters.
 - External signals not in this dataset (weather, local events, regional economic indicators) plausibly add further predictive lift.
+- The reported holdout is a rolling daily evaluation: actual sales observed during the holdout become lag/rolling inputs for later holdout dates. It does not measure a fixed 42-day-ahead forecast made once at the cutoff. A separate multi-step evaluation is needed if the business must commit to forecasts weeks ahead without receiving intervening actual sales.
 - Models should be retrained on a rolling basis as new sales data accumulates, since retail patterns drift with competitive and macroeconomic conditions.
 
 ## License
