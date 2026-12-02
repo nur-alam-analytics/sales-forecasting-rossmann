@@ -176,6 +176,7 @@ st.sidebar.caption(
 # ---------------------------------------------------------------------------
 st.title("Retail Sales Forecasting Dashboard")
 st.subheader(f"Rossmann Store Sales — Live Model (best: {best_model_name})")
+st.caption("Evaluation uses a 42-day holdout with daily refreshed features: actual sales through the previous day are available for each holdout prediction. This is not a single forecast issued 42 days ahead.")
 
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Stores in model", f"{df['Store'].nunique():,}")
@@ -241,7 +242,7 @@ with tab_forecast:
                                   line=dict(color=PRIMARY, width=2)))
         fig.add_trace(go.Scatter(x=s_test["Date"], y=s_test["Predicted"], name="Model Forecast",
                                   line=dict(color=GREEN, width=2, dash="dot")))
-    fig.update_layout(title=f"Store {selected_store} — Actual vs. Forecast (last 6 weeks)",
+    fig.update_layout(title=f"Store {selected_store} — Actual vs. Daily Refreshed Forecast (42-day holdout)",
                        yaxis_title="Sales (€)")
     st.plotly_chart(fig, use_container_width=True)
 
@@ -265,7 +266,7 @@ with tab_promo:
 
     c1, c2 = st.columns([1, 2])
     with c1:
-        st.metric("Average Sales Lift from Promotions", f"+{promo_lift:.1f}%")
+        st.metric("Observed Sales Difference on Promo Days", f"+{promo_lift:.1f}%")
         st.caption("Descriptive difference between promotion and non-promotion days; not a causal estimate of incremental promotion lift.")
     with c2:
         fig = px.bar(
@@ -280,7 +281,7 @@ with tab_promo:
         promo_by_type = df.groupby(["StoreType", "Promo"])["Sales"].mean().reset_index()
         promo_by_type["Promo"] = promo_by_type["Promo"].map({0: "No Promo", 1: "Promo"})
         fig = px.bar(promo_by_type, x="StoreType", y="Sales", color="Promo", barmode="group",
-                     title="Promotion Lift by Store Type", color_discrete_map={"No Promo": GRAY, "Promo": GREEN})
+                     title="Average Sales: Promotion vs. No Promotion by Store Type", color_discrete_map={"No Promo": GRAY, "Promo": GREEN})
         st.plotly_chart(fig, use_container_width=True)
 
 # ---------------------------------------------------------------------------
@@ -288,10 +289,10 @@ with tab_reco:
     st.markdown("#### Business recommendations")
     st.markdown(
         f"""
-- **Deploy the {best_model_name} model as a weekly per-store forecasting routine** — it outperformed the alternative approach tested here (see the model comparison above), rather than being chosen by default. It explains
-  **{metrics['R2']:.0%}** of sales variance on unseen data with a typical
-  error of **€{metrics['MAE']:,.0f}/day** — accurate enough to drive
-  inventory and staffing decisions, not just directional planning.
+- **Treat {best_model_name} as the strongest candidate in this backtest, not as deployment-ready.** It explains
+  **{metrics['R2']:.0%}** of sales variance on this rolling daily holdout, with a typical
+  error of **€{metrics['MAE']:,.0f}/day**. Validate on later periods and assess
+  store-level error and decision impact before operational use.
 - **Promotion days show roughly +{promo_lift:.0f}% higher average sales** in
   this sample. This is an association, not proof of incremental lift.
   Validate with matched comparisons or controlled tests before changing
