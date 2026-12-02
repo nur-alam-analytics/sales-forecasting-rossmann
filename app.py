@@ -266,7 +266,7 @@ with tab_promo:
     c1, c2 = st.columns([1, 2])
     with c1:
         st.metric("Average Sales Lift from Promotions", f"+{promo_lift:.1f}%")
-        st.caption("Computed on days with vs. without an active promotion, across all stores in scope.")
+        st.caption("Descriptive difference between promotion and non-promotion days; not a causal estimate of incremental promotion lift.")
     with c2:
         fig = px.bar(
             x=["No Promo", "Promo"], y=[promo_impact.get(0, 0), promo_impact.get(1, 0)],
@@ -292,17 +292,16 @@ with tab_reco:
   **{metrics['R2']:.0%}** of sales variance on unseen data with a typical
   error of **€{metrics['MAE']:,.0f}/day** — accurate enough to drive
   inventory and staffing decisions, not just directional planning.
-- **Promotions are the largest controllable lever**, delivering roughly
-  **+{promo_lift:.0f}%** average sales lift — worth analyzing at the
-  store/period level to target promo spend where it converts best, rather
-  than running blanket promotions.
+- **Promotion days show roughly +{promo_lift:.0f}% higher average sales** in
+  this sample. This is an association, not proof of incremental lift.
+  Validate with matched comparisons or controlled tests before changing
+  promotion spend.
 - **Recent momentum (7/28-day rolling average sales) is the strongest single
-  predictor** — forecasts should be refreshed weekly, not left static for a
-  quarter, since each store's own recent trend carries more signal than
-  calendar effects alone.
-- **Use the per-store forecast tab to flag stores tracking meaningfully below
-  model prediction** — an early operational warning sign worth a manual
-  review, similar in spirit to the churn-risk flagging in the CLV dashboard.
+  predictor** — this evaluation assumes forecasts are refreshed as new daily
+  sales arrive, so prior-day actuals are available for later predictions.
+- **Use forecast deviations as review prompts, not automatic interventions.**
+  Assess store context and the cost of false alerts before introducing an
+  operational monitoring process.
 """
     )
     st.link_button("📓 View the full notebook & methodology on GitHub", "https://github.com/NurMithu")
