@@ -1,0 +1,47 @@
+name: Validate Streamlit project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Python syntax
+        run: python -m compileall -q app.py pipeline.py
+      - name: Check deployment files and dataset columns
+        run: |
+          test -s requirements.txt
+          test -s .streamlit/config.toml
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+
+          required = ["app.py", "pipeline.py", "data/train.csv", "data/store.csv"]
+          missing = [p for p in required if not Path(p).is_file()]
+          if missing:
+              raise SystemExit(f"Missing required project files: {missing}")
+
+          expected = {
+              "data/train.csv": {"Store", "Date", "Sales", "Open", "Promo"},
+              "data/store.csv": {"Store", "StoreType", "Assortment"},
+          }
+          for filename, columns in expected.items():
+              with open(filename, newline="", encoding="utf-8-sig") as f:
+                  actual = set(next(csv.reader(f)))
+              absent = columns - actual
+              if absent:
+                  raise SystemExit(f"{filename} is missing columns: {sorted(absent)}")
+          print("Streamlit entrypoint, data files and required columns are present.")
+          PY
