@@ -168,7 +168,7 @@ with st.spinner("Preparing data and training models (Random Forest + XGBoost)...
 st.sidebar.markdown("---")
 st.sidebar.caption(
     "[View the full notebook & methodology on GitHub]"
-    "(https://github.com/NurMithu)"
+    "(https://github.com/nur-alam-analytics/sales-forecasting-rossmann)"
 )
 
 # ---------------------------------------------------------------------------
@@ -305,7 +305,7 @@ with tab_reco:
   operational monitoring process.
 """
     )
-    st.link_button("📓 View the full notebook & methodology on GitHub", "https://github.com/NurMithu")
+    st.link_button("📓 View the full notebook & methodology on GitHub", "https://github.com/nur-alam-analytics/sales-forecasting-rossmann")
 
 st.markdown("---")
 st.caption(
