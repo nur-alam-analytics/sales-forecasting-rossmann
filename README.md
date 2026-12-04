@@ -114,7 +114,7 @@ Public **Rossmann Store Sales** dataset — daily sales for drug stores across G
 
 ### Notebook
 ```bash
-git clone https://github.com/<NurMithu>/sales-forecasting-rossmann.git
+git clone https://github.com/nur-alam-analytics/sales-forecasting-rossmann.git
 cd sales-forecasting-rossmann
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
