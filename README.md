@@ -6,7 +6,7 @@
 [![Streamlit](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?logo=streamlit&logoColor=white)](#live-demo)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-End-to-end data science project forecasting daily retail sales for 1,115+ stores, quantifying promotion impact, and translating findings into a live, client-facing dashboard — built on the public Rossmann Store Sales dataset.
+End-to-end data science project using a reproducible 100-store sample from the public Rossmann Store Sales dataset to forecast daily retail sales, compare model performance, examine promotion-related sales differences, and present results in an interactive dashboard. The original competition dataset covers 1,115 stores.
 
 ## Live Demo
 
@@ -155,4 +155,4 @@ This project is licensed under the [MIT License](LICENSE).
 
 ---
 
-*Built as an end-to-end analytics case study — from raw retail transaction data to a validated, business-ready forecasting model with a live interactive demo.*
+*Built as an end-to-end analytics case study — from retail sales data preparation and time-based model evaluation to a live interactive demonstration. The results are a research backtest, not a production validation.*
