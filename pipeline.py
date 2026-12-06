@@ -79,7 +79,7 @@ df["CompetitionOpenMonths"] = (
     + (df["Month"] - df["CompetitionOpenSinceMonth"])
 ).clip(lower=0)
 
-# lag / rolling features per store (previous 7 & 28-day average sales)
+# Lag/rolling features per store: previous 7 and 28 observed open-store records.
 df["Sales_Lag7"] = df.groupby("Store")["Sales"].shift(7)
 df["Sales_Roll7_Mean"] = df.groupby("Store")["Sales"].transform(lambda s: s.shift(1).rolling(7).mean())
 df["Sales_Roll28_Mean"] = df.groupby("Store")["Sales"].transform(lambda s: s.shift(1).rolling(28).mean())
