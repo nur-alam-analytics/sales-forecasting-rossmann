@@ -177,7 +177,7 @@ metrics = {
     "n_stores_sampled": int(df["Store"].nunique()),
     "n_rows_used": int(len(df)),
     "date_range": [str(df["Date"].min().date()), str(df["Date"].max().date())],
-    "test_period": [str(cutoff.date()), str(df["Date"].max().date())],
+    "test_period": [str(test_df["Date"].min().date()), str(test_df["Date"].max().date())],
     "results": results,
     "best_model": best_result["model"],
     "promo_lift_pct": promo_lift_pct,
