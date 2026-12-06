@@ -87,7 +87,7 @@ Public **Rossmann Store Sales** dataset — daily sales for drug stores across G
 
 ## Key Results
 
-**Model comparison (42-day evaluation window, 100 sampled stores)** — the final 42 calendar days are held out from model fitting. This is a rolling daily evaluation, not a single forecast issued 42 days in advance: for each date in the holdout, the 7-day lag and 7/28-day rolling features use sales observed through the preceding day. In practice, this represents a forecast refreshed as new daily sales arrive. Three approaches are compared rather than assumed:
+**Model comparison (42-day evaluation window, 100 sampled stores)** — the final 42 calendar days are held out from model fitting. This is a rolling daily evaluation, not a single forecast issued 42 days in advance: for each date in the holdout, lag and rolling features use sales observed through the preceding day. Because closed-store days are removed before feature engineering, the 7- and 28-period lag/rolling features count prior observed open-store trading records, not strictly 7 or 28 calendar days. In practice, this represents a forecast refreshed as new sales observations arrive. Three approaches are compared rather than assumed:
 
 | Model | MAE | RMSE | RMSPE | R² |
 |---|---|---|---|---|
