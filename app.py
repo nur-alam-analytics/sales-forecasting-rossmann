@@ -159,6 +159,39 @@ else:
     train_raw, store_raw = load_default()
     st.sidebar.info("Showing the public Rossmann demo dataset (100 sampled stores).")
 
+# Validate both uploaded and bundled files before feature engineering/model fitting.
+missing_train = sorted(set(REQUIRED_TRAIN_COLS) - set(train_raw.columns))
+missing_store = sorted(set(REQUIRED_STORE_COLS) - set(store_raw.columns))
+if missing_train or missing_store:
+    problems = []
+    if missing_train:
+        problems.append("train.csv is missing: " + ", ".join(missing_train))
+    if missing_store:
+        problems.append("store.csv is missing: " + ", ".join(missing_store))
+    st.error("The supplied files do not match the expected Rossmann schema. " + " | ".join(problems))
+    st.stop()
+
+if store_raw["Store"].duplicated().any():
+    st.error("store.csv must contain exactly one row per Store ID. Duplicate Store IDs were found.")
+    st.stop()
+
+train_raw = train_raw.copy()
+store_raw = store_raw.copy()
+train_raw["Date"] = pd.to_datetime(train_raw["Date"], errors="coerce")
+if train_raw["Date"].isna().any():
+    st.error("train.csv contains missing or invalid Date values. Please correct them and upload again.")
+    st.stop()
+
+for col in ["Store", "Sales", "Open", "Promo", "DayOfWeek"]:
+    train_raw[col] = pd.to_numeric(train_raw[col], errors="coerce")
+if train_raw[["Store", "Sales", "Open", "Promo", "DayOfWeek"]].isna().any().any():
+    st.error("train.csv contains missing or non-numeric values in Store, Sales, Open, Promo, or DayOfWeek.")
+    st.stop()
+
+if train_raw.empty or store_raw.empty:
+    st.error("Both files must contain data rows.")
+    st.stop()
+
 n_sample = st.sidebar.slider("Stores to include (for speed)", 20, 300, 100, step=20)
 
 with st.spinner("Preparing data and training models (Random Forest + XGBoost)..."):
